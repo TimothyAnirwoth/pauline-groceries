@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { catalogueRouter } from "./catalogue/catalogue.routes.js";
+import { authRouter } from "./auth/auth.routes.js";
 import { healthRouter } from "./routes/health.routes.js";
 
 export const app = express();
@@ -21,6 +22,7 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/v1/health", healthRouter);
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/catalogue", catalogueRouter);
 
 app.use((_req, res) => {

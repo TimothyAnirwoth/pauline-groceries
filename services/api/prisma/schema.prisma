@@ -7,6 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum StaffRole {
+  OWNER
+  ADMIN
+  STAFF
+}
+
 enum ProductStatus {
   DRAFT
   ACTIVE
@@ -21,6 +27,19 @@ enum SellingUnit {
   KILOGRAM
   MILLILITRE
   LITRE
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         StaffRole @default(STAFF)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([role, isActive])
 }
 
 model Category {
