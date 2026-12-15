@@ -1,6 +1,6 @@
 # Pauline Groceries
 
-An affordable, single-store grocery shopping and delivery platform for Uganda.
+An affordable, single-store grocery shopping and delivery platform.
 
 Pauline Groceries is designed around a store that owns and manages its inventory directly. The initial product will focus on a reliable customer shopping experience and practical store fulfilment operations, starting with a limited delivery zone.
 
@@ -21,7 +21,7 @@ Pauline Groceries is designed around a store that owns and manages its inventory
 | ORM and migrations | Prisma |
 | Architecture | Modular monolith |
 
-The backend will be self-managed; this project does not use Supabase as its backend.
+The backend will be self-managed.
 
 ## Repository structure
 
