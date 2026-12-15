@@ -1,0 +1,35 @@
+import cors from "cors";
+import express, { type ErrorRequestHandler } from "express";
+import helmet from "helmet";
+import { env } from "./config/env.js";
+import { healthRouter } from "./routes/health.routes.js";
+
+export const app = express();
+
+app.disable("x-powered-by");
+app.use(helmet());
+app.use(cors({ origin: env.CORS_ORIGIN.split(",").map((origin) => origin.trim()) }));
+app.use(express.json({ limit: "1mb" }));
+
+app.get("/", (_req, res) => {
+  res.json({
+    name: "Pauline Groceries API",
+    version: "0.1.0",
+    documentation: "API documentation will be added with the first business endpoints.",
+  });
+});
+
+app.use("/api/v1/health", healthRouter);
+
+app.use((_req, res) => {
+  res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found." } });
+});
+
+const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+  console.error(error);
+  res.status(500).json({
+    error: { code: "INTERNAL_SERVER_ERROR", message: "An unexpected error occurred." },
+  });
+};
+
+app.use(errorHandler);

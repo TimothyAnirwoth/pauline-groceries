@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum SellingUnit {
+  ITEM
+  PACK
+  BUNDLE
+  GRAM
+  KILOGRAM
+  MILLILITRE
+  LITRE
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  imageUrl  String?
+  isActive  Boolean   @default(true)
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  description    String?
+  imageUrl       String?
+  unit           SellingUnit   @default(ITEM)
+  priceMinor     Int
+  currency       String        @default("UGX")
+  status         ProductStatus @default(DRAFT)
+  categoryId     String
+  category       Category      @relation(fields: [categoryId], references: [id])
+  stockQuantity  Decimal       @default(0) @db.Decimal(12, 3)
+  lowStockAt     Decimal       @default(5) @db.Decimal(12, 3)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([categoryId, status])
+  @@index([name])
+}
+
+model StockMovement {
+  id          String   @id @default(cuid())
+  productId   String
+  quantity    Decimal  @db.Decimal(12, 3)
+  reason      String
+  reference   String?
+  createdAt   DateTime @default(now())
+
+  @@index([productId, createdAt])
+}
