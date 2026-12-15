@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 
 type User = { id: string; name: string; email: string; role: string };
 type Overview = { ordersToday: number; newOrders: number; activeFulfilment: number; outForDelivery: number; lowStockProducts: number; paidRevenueTodayMinor: number; currency: string };
@@ -72,13 +72,13 @@ export default function App() {
   useEffect(() => {
     if (!token) return;
     let active = true;
-    request("/api/v1/auth/me").then((body) => { if (active) setUser(body.data); })
+    request("/api/v1/auth/me").then((body) => { if (active) setUser(body.user); })
       .catch(() => { if (active) { sessionStorage.removeItem("pg_staff_token"); setToken(""); setUser(null); } });
     return () => { active = false; };
   }, [request, token]);
   useEffect(() => { if (user) void refresh(); }, [user, refresh]);
 
-  const login = async (event: React.FormEvent) => {
+  const login = async (event: FormEvent) => {
     event.preventDefault(); setLoading(true); setError("");
     try {
       const response = await fetch(`${API}/api/v1/auth/login`, {
