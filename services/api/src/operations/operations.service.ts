@@ -61,7 +61,7 @@ const allowedTransitions: Record<OrderStatus, OrderStatus[]> = {
   PLACED: ["CONFIRMED", "CANCELLED"],
   CONFIRMED: ["PICKING", "CANCELLED"],
   PICKING: ["PACKED"],
-  PACKED: ["OUT_FOR_DELIVERY"],
+  PACKED: [],
   OUT_FOR_DELIVERY: ["DELIVERED"],
   DELIVERED: [],
   CANCELLED: [],
