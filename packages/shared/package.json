@@ -1,0 +1,6 @@
+{
+  "name": "@pauline-groceries/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared types, schemas, and platform-neutral utilities"
+}
