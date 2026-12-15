@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pauline_groceries_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pauline_groceries_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pauline_groceries_test?schema=public
+      JWT_SECRET: ci-only-secret-with-at-least-thirty-two-characters
+      JWT_EXPIRES_IN: 1h
+      CORS_ORIGIN: http://localhost:5173
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Generate Prisma client
+        run: npm run prisma:generate --workspace @pauline-groceries/api
+      - name: Validate Prisma schema
+        run: npx prisma validate --schema services/api/prisma/schema.prisma
+      - name: Apply database migrations
+        run: npx prisma migrate deploy --schema services/api/prisma/schema.prisma
+      - name: Typecheck API
+        run: npm run typecheck --workspace @pauline-groceries/api
+      - name: Test API
+        run: npm run test --workspace @pauline-groceries/api
+      - name: Build API
+        run: npm run build --workspace @pauline-groceries/api
+      - name: Typecheck admin
+        run: npm run typecheck --workspace @pauline-groceries/admin
+      - name: Build admin
+        run: npm run build --workspace @pauline-groceries/admin
