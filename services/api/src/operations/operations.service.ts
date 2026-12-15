@@ -11,12 +11,12 @@ const orderInclude = {
 export async function getDashboardOverview() {
   const start = new Date();
   start.setHours(0, 0, 0, 0);
-  const [ordersToday, newOrders, activeFulfilment, outForDelivery, lowStock, revenue] = await Promise.all([
+  const [ordersToday, newOrders, activeFulfilment, outForDelivery, stockRows, revenue] = await Promise.all([
     prisma.order.count({ where: { createdAt: { gte: start } } }),
     prisma.order.count({ where: { status: "PLACED" } }),
     prisma.order.count({ where: { status: { in: ["CONFIRMED", "PICKING", "PACKED"] } } }),
     prisma.order.count({ where: { status: "OUT_FOR_DELIVERY" } }),
-    prisma.product.count({ where: { status: "ACTIVE", stockQuantity: { lte: prisma.product.fields.lowStockAt } } }),
+    prisma.product.findMany({ where: { status: "ACTIVE" }, select: { stockQuantity: true, lowStockAt: true } }),
     prisma.order.aggregate({
       where: { createdAt: { gte: start }, paymentStatus: "PAID", status: { not: "CANCELLED" } },
       _sum: { totalMinor: true },
@@ -27,7 +27,7 @@ export async function getDashboardOverview() {
     newOrders,
     activeFulfilment,
     outForDelivery,
-    lowStockProducts: lowStock,
+    lowStockProducts: stockRows.filter((product) => product.stockQuantity.lessThanOrEqualTo(product.lowStockAt)).length,
     paidRevenueTodayMinor: revenue._sum.totalMinor ?? 0,
     currency: "UGX",
   };
@@ -101,6 +101,19 @@ export async function changeOrderStatus(id: string, nextStatus: OrderStatus) {
     }
     return { kind: "OK" as const, order: updated };
   });
+}
+
+
+export async function listRiders() {
+  return prisma.rider.findMany({
+    where: { isActive: true },
+    select: { id: true, name: true, phone: true, isActive: true },
+    orderBy: { name: "asc" },
+  });
+}
+
+export async function createRider(input: { name: string; phone: string }) {
+  return prisma.rider.create({ data: input, select: { id: true, name: true, phone: true, isActive: true } });
 }
 
 export async function listDeliveries(status?: DeliveryStatus) {

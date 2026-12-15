@@ -1,13 +1,13 @@
-import { DeliveryStatus, OrderStatus } from "@prisma/client";
+import { DeliveryStatus } from "@prisma/client";
 import { Router } from "express";
 import { requireStaff } from "../auth/auth.middleware.js";
 import { authorizeRoles } from "../auth/authorization.middleware.js";
 import {
-  assignRiderSchema, deliveryStatusSchema, orderListSchema, orderStatusSchema,
+  assignRiderSchema, createRiderSchema, deliveryStatusSchema, orderListSchema, orderStatusSchema,
 } from "./operations.schemas.js";
 import {
-  assignRider, changeDeliveryStatus, changeOrderStatus, getDashboardOverview,
-  getOrder, listDeliveries, listOrders,
+  assignRider, changeDeliveryStatus, changeOrderStatus, createRider, getDashboardOverview,
+  getOrder, listDeliveries, listOrders, listRiders,
 } from "./operations.service.js";
 
 export const operationsRouter = Router();
@@ -51,6 +51,27 @@ operationsRouter.patch("/orders/:id/status", authorizeRoles("OWNER", "ADMIN", "S
     return;
   }
   res.json({ data: result.order });
+});
+
+operationsRouter.get("/riders", authorizeRoles("OWNER", "ADMIN", "STAFF"), async (_req, res) => {
+  res.json({ data: await listRiders() });
+});
+
+operationsRouter.post("/riders", authorizeRoles("OWNER", "ADMIN"), async (req, res) => {
+  const parsed = createRiderSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: "VALIDATION_ERROR", details: parsed.error.flatten().fieldErrors } });
+    return;
+  }
+  try {
+    res.status(201).json({ data: await createRider(parsed.data) });
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "P2002") {
+      res.status(409).json({ error: { code: "DUPLICATE_RIDER_PHONE", message: "A rider with this phone number already exists." } });
+      return;
+    }
+    throw error;
+  }
 });
 
 operationsRouter.get("/deliveries", authorizeRoles("OWNER", "ADMIN", "STAFF"), async (req, res) => {

@@ -12,3 +12,8 @@ export const deliveryStatusSchema = z.object({
   status: z.nativeEnum(DeliveryStatus),
   proofNote: z.string().trim().max(500).optional(),
 });
+
+export const createRiderSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  phone: z.string().trim().min(7).max(24),
+});
