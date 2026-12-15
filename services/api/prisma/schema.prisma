@@ -7,27 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum StaffRole {
-  OWNER
-  ADMIN
-  STAFF
-}
-
-enum ProductStatus {
-  DRAFT
-  ACTIVE
-  ARCHIVED
-}
-
-enum SellingUnit {
-  ITEM
-  PACK
-  BUNDLE
-  GRAM
-  KILOGRAM
-  MILLILITRE
-  LITRE
-}
+enum StaffRole { OWNER ADMIN STAFF }
+enum ProductStatus { DRAFT ACTIVE ARCHIVED }
+enum SellingUnit { ITEM PACK BUNDLE GRAM KILOGRAM MILLILITRE LITRE }
+enum OrderStatus { PLACED CONFIRMED PICKING PACKED OUT_FOR_DELIVERY DELIVERED CANCELLED }
+enum PaymentStatus { PENDING PAID FAILED REFUNDED }
+enum PaymentMethod { MTN_MOMO AIRTEL_MONEY CASH_ON_DELIVERY }
+enum DeliveryStatus { PENDING ASSIGNED PICKED_UP DELIVERED FAILED }
 
 model User {
   id           String    @id @default(cuid())
@@ -38,8 +24,36 @@ model User {
   isActive     Boolean   @default(true)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
-
+  deliveries   Delivery[] @relation("AssignedRider")
   @@index([role, isActive])
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  name      String
+  phone     String    @unique
+  email     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  addresses Address[]
+  orders    Order[]
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  customerId  String
+  label       String?
+  recipient   String
+  phone       String
+  line1       String
+  line2       String?
+  area        String
+  city        String
+  instructions String?
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  orders      Order[]
+  createdAt   DateTime @default(now())
+  @@index([customerId])
 }
 
 model Category {
@@ -66,23 +80,91 @@ model Product {
   categoryId     String
   category       Category      @relation(fields: [categoryId], references: [id])
   stockMovements StockMovement[]
+  orderItems     OrderItem[]
   stockQuantity  Decimal       @default(0) @db.Decimal(12, 3)
   lowStockAt     Decimal       @default(5) @db.Decimal(12, 3)
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
-
   @@index([categoryId, status])
   @@index([name])
 }
 
 model StockMovement {
-  id          String   @id @default(cuid())
-  productId   String
-  quantity    Decimal  @db.Decimal(12, 3)
-  reason      String
-  reference   String?
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
-  createdAt   DateTime @default(now())
-
+  id        String   @id @default(cuid())
+  productId String
+  quantity  Decimal  @db.Decimal(12, 3)
+  reason    String
+  reference String?
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
   @@index([productId, createdAt])
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  orderNumber       String        @unique
+  customerId        String
+  addressId         String
+  status            OrderStatus   @default(PLACED)
+  paymentStatus     PaymentStatus @default(PENDING)
+  paymentMethod     PaymentMethod
+  subtotalMinor     Int
+  deliveryFeeMinor  Int
+  discountMinor     Int           @default(0)
+  totalMinor        Int
+  currency          String        @default("UGX")
+  customerNote      String?
+  confirmedAt       DateTime?
+  deliveredAt       DateTime?
+  cancelledAt       DateTime?
+  customer          Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  address           Address       @relation(fields: [addressId], references: [id], onDelete: Restrict)
+  items             OrderItem[]
+  delivery          Delivery?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  @@index([status, createdAt])
+  @@index([customerId, createdAt])
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  productId       String
+  productName     String
+  unit            SellingUnit
+  quantity        Decimal  @db.Decimal(12, 3)
+  unitPriceMinor  Int
+  lineTotalMinor  Int
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  @@index([orderId])
+}
+
+model Rider {
+  id        String     @id @default(cuid())
+  name      String
+  phone     String     @unique
+  isActive  Boolean    @default(true)
+  deliveries Delivery[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Delivery {
+  id             String         @id @default(cuid())
+  orderId        String         @unique
+  riderId        String?
+  assignedById   String?
+  status         DeliveryStatus @default(PENDING)
+  assignedAt     DateTime?
+  pickedUpAt     DateTime?
+  deliveredAt    DateTime?
+  proofNote      String?
+  order          Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  rider          Rider?         @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  assignedBy     User?          @relation("AssignedRider", fields: [assignedById], references: [id], onDelete: Restrict)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  @@index([status, createdAt])
 }
