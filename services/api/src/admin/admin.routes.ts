@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { Router } from "express";
+import { Router, type Response } from "express";
 import { requireStaff } from "../auth/auth.middleware.js";
 import { authorizeRoles } from "../auth/authorization.middleware.js";
 import {
@@ -21,7 +21,7 @@ import {
 export const adminRouter = Router();
 adminRouter.use(requireStaff);
 
-function sendWriteError(error: unknown, res: Parameters<Parameters<typeof adminRouter.post>[1]>[1]) {
+function sendWriteError(error: unknown, res: Response) {
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
     res.status(409).json({ error: { code: "DUPLICATE_RESOURCE", message: "A record with that name or slug already exists." } });
     return;

@@ -64,3 +64,6 @@ CREATE INDEX "StockMovement_productId_createdAt_idx" ON "StockMovement"("product
 
 ALTER TABLE "Product" ADD CONSTRAINT "Product_categoryId_fkey"
 FOREIGN KEY ("categoryId") REFERENCES "Category"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE "StockMovement" ADD CONSTRAINT "StockMovement_productId_fkey"
+FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

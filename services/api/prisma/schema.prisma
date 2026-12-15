@@ -65,6 +65,7 @@ model Product {
   status         ProductStatus @default(DRAFT)
   categoryId     String
   category       Category      @relation(fields: [categoryId], references: [id])
+  stockMovements StockMovement[]
   stockQuantity  Decimal       @default(0) @db.Decimal(12, 3)
   lowStockAt     Decimal       @default(5) @db.Decimal(12, 3)
   createdAt      DateTime      @default(now())
@@ -80,6 +81,7 @@ model StockMovement {
   quantity    Decimal  @db.Decimal(12, 3)
   reason      String
   reference   String?
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
   createdAt   DateTime @default(now())
 
   @@index([productId, createdAt])
