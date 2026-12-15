@@ -1,0 +1,6 @@
+{
+  "name": "@pauline-groceries/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend API service"
+}
