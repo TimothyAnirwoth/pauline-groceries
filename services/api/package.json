@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "staff:create": "tsx src/scripts/create-staff.ts"
+    "staff:create": "tsx src/scripts/create-staff.ts",
+    "test": "tsx --test src/auth/*.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
