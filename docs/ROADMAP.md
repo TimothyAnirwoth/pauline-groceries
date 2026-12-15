@@ -7,7 +7,7 @@ The roadmap is milestone-based. Each milestone should end with a working, review
 - [x] Define product requirements and MVP boundaries.
 - [x] Document architecture and key domain risks.
 - [x] Establish milestone roadmap.
-- [ ] Add workspace configuration and baseline engineering standards.
+- [x] Add workspace configuration and baseline engineering standards.
 
 **Exit:** agreed product scope and a documented technical foundation.
 
